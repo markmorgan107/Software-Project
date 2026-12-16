@@ -23,7 +23,7 @@ foreach ($courses as $c) {
     }
 }
 
-// Note: In a real system, this would total 120. Here we base it on the array.
+$remainingCredits=max(0,$student['credits_required']-$completedCredits);
 $totalPossible = $student['credits_required'];
 $percentage = round(($student['credits_earned'] / $totalPossible) * 100);
 ?>
@@ -34,7 +34,7 @@ $percentage = round(($student['credits_earned'] / $totalPossible) * 100);
       <strong><?= $student['credits_earned'] ?> / <?= $totalPossible ?></strong>
   </div>
   <div class="progress" role="img" aria-label="<?= $percentage ?> percent">
-      <span style="width:<?= $percentage ?>%"></span>
+      <span style="width:<?= min(100,$percentage) ?>%"></span>
   </div>
   <p class="muted"><?= $percentage ?>% of required credits earned.</p>
 </section>
@@ -43,12 +43,12 @@ $percentage = round(($student['credits_earned'] / $totalPossible) * 100);
     <div class="card stat">
         <span>Completed Credits</span>
         <strong style="color:#10b981;"><?= $completedCredits ?></strong>
-        <small>From current array</small>
+        <small>Passed courses</small>
     </div>
     <div class="card stat">
         <span>Planned Credits</span>
         <strong style="color:#3b82f6;"><?= $plannedCredits ?></strong>
-        <small>Next semester</small>
+        <small>All terms</small>
     </div>
     <div class="card stat">
         <span>Remaining Credits</span>
@@ -59,6 +59,7 @@ $percentage = round(($student['credits_earned'] / $totalPossible) * 100);
 
 <section class="card">
     <h2>Detailed Audit</h2>
+<select aria-label="Filter by status" onchange="document.querySelectorAll('tbody tr').forEach(r=>r.hidden=this.value!=='' &amp;&amp; r.cells[3].innerText.trim()!==this.value)"><option value="">All courses</option><option>Completed</option><option>Planned</option><option>Remaining</option></select>
     <div class="table-wrap">
         <table>
             <thead><tr><th>Code</th><th>Title</th><th>Credits</th><th>Status</th><th>Grade</th></tr></thead>

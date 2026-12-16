@@ -1,13 +1,9 @@
 <?php
 $pageTitle = 'Course Catalog';
 include 'header.php';
-
-// 🛑 SECURITY CHECK: Students only
-if ($role !== 'student') {
-    echo "<div class='card'><h2 style='color:red;'>Access Denied. Students only.</h2><a href='index.php' class='btn-logout'>Go back</a></div>";
-    include 'footer.php';
-    exit;
-}
+$term=is_string($_GET['term']??null)?$_GET['term']:'';
+$load='';
+foreach($courses as $c)if($c['term']===$term)$load=$c['study_load'];
 ?>
 <div class="page-head"><span class="eyebrow">Student</span><h1>Course catalog &amp; semester plan</h1></div>
 <section class="card">
@@ -17,7 +13,7 @@ if ($role !== 'student') {
       <thead><tr><th>Code</th><th>Course</th><th>Credits</th><th>Progress</th></tr></thead>
       <tbody>
         <?php foreach ($courses as $course): ?>
-          <tr><td><?= e($course['code']) ?></td><td><?= e($course['title']) ?></td><td><?= e($course['credits']) ?></td><td><span class="pill <?= $course['status'] === 'Completed' ? 'success' : '' ?>"><?= e($course['status']) ?></span></td></tr>
+          <tr><td><?= e($course['code']) ?></td><td><?= e($course['title']) ?></td><td><?= e($course['credits']) ?></td><td><span class="pill <?= $course['status'] === 'Completed' ? 'success' : '' ?>"><?= e($course['status']) ?><?php if($course['status']==='Planned'): ?> · <a href="?term=<?= urlencode($course['term']) ?>"><?= e($course['term'].' · '.$course['study_load']) ?></a><?php endif; ?></span></td></tr>
         <?php endforeach; ?>
       </tbody>
     </table>
@@ -25,21 +21,22 @@ if ($role !== 'student') {
 </section>
 <section class="card">
   <h2>Plan a semester</h2>
-  <?php demo_notice('Semester plan'); ?>
-  <form method="post" action="courses.php">
+<p>Choose a planned term to edit it. Saving replaces that term’s selections. Clear all to remove the plan.</p>
+  
+  <form method="post" action="courses.php"><?php csrf(); ?>
     <div class="form-grid">
-      <div><label for="term">Semester</label><select id="term" name="term" required><option value="">Select</option><option>Spring 2027</option><option>Fall 2027</option></select></div>
-      <div><label for="study-load">Study load</label><select id="study-load" name="study_load" required><option value="">Select</option><option>Full time</option><option>Part time</option></select></div>
+      <div><label for="term">Semester</label><input id="term" name="term" required value="<?= e($term) ?>" placeholder="Semester and year"></div>
+      <div><label for="study-load">Study load</label><select id="study-load" name="study_load" required><option value="">Select</option><option <?= $load==="Full time"?"selected":"" ?>>Full time</option><option <?= $load==="Part time"?"selected":"" ?>>Part time</option></select></div>
     </div>
     <fieldset>
       <legend>Choose courses</legend>
       <?php foreach ($courses as $course): ?>
-        <?php if ($course['status'] !== 'Completed'): ?>
-          <label class="check"><input type="checkbox" name="courses[]" value="<?= e($course['code']) ?>"><?= e($course['code'] . ' — ' . $course['title']) ?></label>
+        <?php if ($course['grade']==='-'): ?>
+          <label class="check"><input type="checkbox" name="courses[]" <?= $course['term']===$term?'checked':'' ?> value="<?= e($course['code']) ?>"><?= e($course['code'] . ' — ' . $course['title']) ?></label>
         <?php endif; ?>
       <?php endforeach; ?>
     </fieldset>
-    <button type="submit">Preview plan</button>
+    <button type="submit">Save plan</button>
   </form>
 </section>
 <?php include 'footer.php'; ?>
