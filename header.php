@@ -1,14 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 require_once 'data.php';
-
-$pageTitle = $pageTitle ?? 'Virtual Academic Advising';
-$active = basename($_SERVER['PHP_SELF']);
-$role = $_SESSION['role'] ?? 'guest';
-$userName = $_SESSION['name'] ?? '';
+$pageTitle=$pageTitle??'CampusGuide';
+$active=$page;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -28,9 +21,9 @@ $userName = $_SESSION['name'] ?? '';
         <div class="user-info">
             <?php if ($role !== 'guest'): ?>
                 <span class="prototype">Logged in as: <strong><?= e($userName) ?></strong> (<?= e(ucfirst($role)) ?>)</span>
-                <a href="logout.php" class="btn-logout">Logout</a>
+                <form method="post" action="logout.php"><?php csrf(); ?><button class="btn-logout">Logout</button></form>
             <?php else: ?>
-                <span class="prototype">Phase 1 Prototype</span>
+                <span class="prototype">Academic Advising</span>
             <?php endif; ?>
         </div>
     </div>
@@ -41,7 +34,7 @@ $userName = $_SESSION['name'] ?? '';
         <div class="nav-label">Navigation</div>
         
         <?php if ($role === 'guest'): ?>
-            <a class="<?= $active==='index.php'?'active':'' ?>" href="index.php?logout=1">Home &amp; Login</a>
+            <a class="<?= $active==='index.php'?'active':'' ?>" href="index.php">Home &amp; Login</a>
             
         <?php elseif ($role === 'student'): ?>
             <a class="<?= $active==='student-dashboard.php'?'active':'' ?>" href="student-dashboard.php">Dashboard</a>
@@ -55,6 +48,7 @@ $userName = $_SESSION['name'] ?? '';
         <?php elseif ($role === 'advisor'): ?>
             <a class="<?= $active==='advisor-dashboard.php'?'active':'' ?>" href="advisor-dashboard.php">Dashboard</a>
             <a class="<?= $active==='advisor-students.php'?'active':'' ?>" href="advisor-students.php">Student List</a>
+            <a href="appointments.php">Appointments</a>
 
         <?php elseif ($role === 'admin'): ?>
             <a class="<?= $active==='admin-dashboard.php'?'active':'' ?>" href="admin-dashboard.php">Admin Dashboard</a>
@@ -62,3 +56,4 @@ $userName = $_SESSION['name'] ?? '';
     </nav>
 
     <main id="main">
+<?php if(!empty($notice)): ?><div class="notice" role="status"><?= e($notice) ?></div><?php endif; ?>
