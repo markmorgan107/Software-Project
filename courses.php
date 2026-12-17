@@ -31,7 +31,7 @@ foreach($courses as $c)if($c['term']===$term)$load=$c['study_load'];
     <fieldset>
       <legend>Choose courses</legend>
       <?php foreach ($courses as $course): ?>
-        <?php if ($course['grade']==='-'): ?>
+        <?php if ($course['grade']==='-' || $course['grade']==='F'): ?>
           <label class="check"><input type="checkbox" name="courses[]" <?= $course['term']===$term?'checked':'' ?> value="<?= e($course['code']) ?>"><?= e($course['code'] . ' — ' . $course['title']) ?></label>
         <?php endif; ?>
       <?php endforeach; ?>

@@ -54,8 +54,8 @@ case 'courses.php':
     one('SELECT id FROM users WHERE id=? FOR UPDATE',$uid);
     queryDB('DELETE FROM records WHERE student=? AND term=? AND grade IS NULL',$uid,$term);
     foreach($codes as $code){
-        check(is_string($code) && !one('SELECT code FROM records WHERE student=? AND code=?',$uid,$code),'A course is graded or already planned for another term.');
-        queryDB('INSERT INTO records(student,code,term,study_load) VALUES(?,?,?,?)',$uid,$code,$term,$load);
+        check(is_string($code) && !one("SELECT code FROM records WHERE student=? AND code=? AND (grade IS NULL OR grade<>'F')",$uid,$code),'A course is graded or already planned for another term.');
+        queryDB('INSERT INTO records(student,code,term,study_load) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE term=VALUES(term),study_load=VALUES(study_load),grade=NULL',$uid,$code,$term,$load);
     }
     break;
 case 'appointments.php':
