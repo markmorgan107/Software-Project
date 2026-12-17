@@ -51,13 +51,19 @@ if($page==='index.php'){
     queryDB('DELETE FROM signals WHERE sent<NOW()-INTERVAL 2 MINUTE');
     if($me)redirect($role.'-dashboard.php');
     if($post){
-        $account=one('SELECT * FROM users WHERE id=? AND role=?',is_string($_POST['username']??null)?trim($_POST['username']):'',is_string($_POST['role']??null)?$_POST['role']:'');
+        $selectedRole=is_string($_POST['role']??null)?$_POST['role']:'';
+        $account=one('SELECT * FROM users WHERE id=?',is_string($_POST['username']??null)?trim($_POST['username']):'');
         if($account && is_string($_POST['password']??null) && password_verify($_POST['password'],$account['hash'])){
-            session_regenerate_id(true);
-            $_SESSION=['key'=>hash('sha256',$account['hash']),'uid'=>$account['id'],'version'=>$account['version'],'csrf'=>bin2hex(random_bytes(32))];
-            redirect($account['role'].'-dashboard.php');
+            if($account['role']!==$selectedRole){
+                $error='You are not allowed to log in as '.ucfirst($selectedRole).'.';
+            }else{
+                session_regenerate_id(true);
+                $_SESSION=['key'=>hash('sha256',$account['hash']),'uid'=>$account['id'],'version'=>$account['version'],'csrf'=>bin2hex(random_bytes(32))];
+                redirect($account['role'].'-dashboard.php');
+            }
+        }else{
+            $error='Invalid ID, role or password.';
         }
-        $error='Invalid ID, role or password.';
     }
     return;
 }
@@ -66,6 +72,7 @@ $routes=[
  'advisor'=>['advisor-student','advisor-students','advisor-dashboard','appointments','requests','messages','virtual-room','signal','media'],
  'admin'=>['admin-dashboard']
 ];
+if($role==='guest')redirect('index.php');
 if(!in_array(basename($page,'.php'),$routes[$role]??[],true))deny();
 const GRADES=['A'=>4,'A-'=>3.7,'B+'=>3.3,'B'=>3,'B-'=>2.7,'C+'=>2.3,'C'=>2,'C-'=>1.7,'D+'=>1.3,'D'=>1,'F'=>0];
 function academic($s){
@@ -76,8 +83,9 @@ function academic($s){
         if($r['grade']!=='F')$earned+=$r['credits'];
     }
     $s['credits_earned']=$earned;
-    $s['gpa']=$attempted?number_format($points/$attempted,2):'—';
-    $s['risk']=!$attempted?'Unrated':($s['gpa']<2.5?'High':'Low');
+    $rawGpa=$attempted?($points/$attempted):null;
+    $s['gpa']=$attempted?number_format($rawGpa,2):'—';
+    $s['risk']=!$attempted?'Unrated':($rawGpa<2.5?'High':'Low');
     return $s;
 }
 function catalog($id){
