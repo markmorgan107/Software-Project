@@ -1,39 +1,20 @@
 <?php
 $pageTitle = 'Advisor Dashboard';
 include 'header.php';
-
-// 🛑 SECURITY CHECK: Advisors only
-if ($role !== 'advisor') {
-    echo "<div class='card'><h2 style='color:red;'>Access Denied. Advisors only.</h2><a href='index.php' class='btn-logout'>Go back</a></div>";
-    include 'footer.php';
-    exit;
-}
-
-// PHP LOGIC: Handle the search form
-$searchQuery = "";
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['search'])) {
-    $searchQuery = strtolower(trim($_POST['search']));
-}
-
-// PHP LOGIC: Filter the students array based on the search input
-$filteredStudents = [];
-foreach ($students as $s) {
-    if ($searchQuery === "" || strpos(strtolower($s['name']), $searchQuery) !== false) {
-        $filteredStudents[] = $s;
-    }
-}
+$searchQuery=is_string($_GET['search']??null)?trim($_GET['search']):'';
+$filteredStudents=array_filter($students,fn($s)=>stripos($s['name'].' '.$s['id'],$searchQuery)!==false);
+$today=array_filter($appointments,fn($a)=>$a['status']==='Confirmed' && str_starts_with($a['starts'],date('Y-m-d')));
 ?>
-
 <div class="page-head">
   <span class="eyebrow">Advisor Command Center</span>
-  <h1>Good afternoon, Dr. Nadia</h1>
+  <h1>Welcome, <?= e($userName) ?></h1>
 </div>
 
 <div class="grid three">
   <div class="card stat"><span>Total Advisees</span><strong><?= count($students) ?></strong><small>Active students</small></div>
-  <div class="card stat"><span>Meetings Today</span><strong>2</strong><small>1 Online, 1 In-person</small></div>
+  <div class="card stat"><span>Meetings Today</span><strong><?= count($today) ?></strong><small>Confirmed</small></div>
   <div class="card stat" style="border-left: 4px solid #ef4444;">
-    <span>At-Risk Students</span><strong style="color:#ef4444;">1</strong><small>GPA below 2.5</small>
+    <span>At-Risk Students</span><strong style="color:#ef4444;"><?= count(array_filter($students,fn($s)=>$s["risk"]==="High")) ?></strong><small>GPA below 2.5</small>
   </div>
 </div>
 
@@ -41,8 +22,8 @@ foreach ($students as $s) {
   <div class="section-row"><h2>Student Roster</h2><a href="advisor-students.php">View Full Directory →</a></div>
   
   <!-- PHP SEARCH FORM -->
-  <form method="post" action="advisor-dashboard.php" style="display:flex; gap:10px; margin-bottom: 20px;">
-    <input type="text" name="search" placeholder="Search by student name..." value="<?= e($searchQuery) ?>">
+  <form method="get" action="advisor-dashboard.php" style="display:flex; gap:10px; margin-bottom: 20px;">
+    <input type="text" name="search" placeholder="Search by name or ID..." value="<?= e($searchQuery) ?>">
     <button type="submit" style="margin-top:0; white-space:nowrap;">Search</button>
     <?php if($searchQuery): ?>
       <a href="advisor-dashboard.php" class="btn-logout" style="padding:11px 18px;">Clear</a>
@@ -70,4 +51,16 @@ foreach ($students as $s) {
     </table>
   </div>
 </section>
+<script>
+document.querySelector('[name=search]').addEventListener('input',function(){
+ for(const row of document.querySelectorAll('tbody tr'))row.hidden=!row.innerText.toLowerCase().includes(this.value.toLowerCase().trim());
+});
+</script>
+<section class="card"><h2>Student inbox</h2>
+<?php foreach(rows("SELECT DISTINCT u.id,u.name FROM users u WHERE u.advisor_id=? AND EXISTS(SELECT 1 FROM messages m WHERE m.sender=u.id AND recipient=?)",$uid,$uid) as $r): ?>
+<p><a href="messages.php?id=<?= e($r['id']) ?>"><?= e($r['name']) ?> · Messages</a></p><?php endforeach; ?>
+<?php foreach(rows("SELECT t.*,u.name FROM tickets t JOIN users u ON t.student=u.id WHERE t.advisor_id=? AND answer IS NULL ORDER BY t.id DESC",$uid) as $r): ?>
+<p><a href="requests.php?id=<?= e($r['student']) ?>"><?= e($r['name'].' · '.$r['subject']) ?></a></p><?php endforeach; ?>
+</section>
+<?php foreach($announcements as $a): ?><section class="card"><h2><?= e($a['title']) ?></h2><?= e($a['message']) ?></section><?php endforeach; ?>
 <?php include 'footer.php'; ?>
