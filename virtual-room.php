@@ -2,33 +2,33 @@
 $pageTitle = 'Virtual Advising Room';
 include 'header.php';
 
-if ($role !== 'student') {
-    echo "<div class='card'><h2 style='color:red;'>Access Denied. Students only.</h2><a href='index.php' class='btn-logout'>Go back</a></div>";
-    include 'footer.php';
-    exit;
-}
+$partner=$role==='student'?$room['advisor']:$room['student_name'];
 ?>
-<div class="page-head"><span class="eyebrow">Live Session</span><h1>Virtual Advising Room</h1><p>Connected with Dr. Nadia Farouk</p></div>
+<div class="page-head"><span class="eyebrow">Live Session</span><h1>Virtual Advising Room</h1><p>Meeting with <?= e($partner) ?></p></div>
 
-<div class="video-container">
+<div class="video-container" data-role="<?= $role ?>" data-id="<?= $target ?>">
     <div class="video-main">
         <div class="video-placeholder">
             <div class="pulse-circle"></div>
-            <h2>Dr. Nadia Farouk</h2>
-            <p>Camera connected · Encrypted</p>
+            <h2><?= e($partner) ?></h2>
+            <p><span id="connection">Direct video or temporary server relay · Join with camera and microphone</span></p>
+            <button id="connect">Join meeting</button>
+            <video id="remote" autoplay playsinline style="max-width:100%;max-height:290px"></video>
+            <video id="local" autoplay playsinline muted width="110"></video>
         </div>
         <div class="video-controls">
-            <button class="btn-icon">🎤</button>
-            <button class="btn-icon">📷</button>
-            <button class="btn-icon">💻</button>
+            <button class="btn-icon" id="audio" title="audio">🎤</button>
+            <button class="btn-icon" id="video" title="video">📷</button>
+            <button class="btn-icon" id="share" title="share">💻</button>
             <a href="appointments.php" class="btn-icon danger" style="text-decoration:none; display:grid;">📞</a>
         </div>
     </div>
     <div class="video-sidebar">
         <h2>Session Notes</h2>
-        <p class="muted">Notes typed here are for your reference and are not saved.</p>
-        <textarea placeholder="Type meeting notes here..." rows="8"></textarea>
-        <button type="button" style="width:100%;">Save to Record</button>
+        <p class="muted">Private notes are available in your appointment list.</p>
+        <form method="post"><?php csrf(); ?><textarea name="body" placeholder="Type meeting notes here..." rows="8"><?= e($private) ?></textarea>
+        <button type="submit" style="width:100%;">Save to Record</button></form>
     </div>
 </div>
+<script src="room.js"></script>
 <?php include 'footer.php'; ?>
