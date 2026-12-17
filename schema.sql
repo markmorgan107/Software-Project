@@ -38,6 +38,11 @@ CREATE TABLE IF NOT EXISTS tickets (
  created timestamp DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(student) REFERENCES users(id), FOREIGN KEY(advisor_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS login_attempts (
+ id int AUTO_INCREMENT PRIMARY KEY, ip varchar(45) NOT NULL,
+ attempted_at timestamp DEFAULT CURRENT_TIMESTAMP,
+ INDEX idx_ip_time (ip, attempted_at)
+) ENGINE=InnoDB;
 CREATE TABLE IF NOT EXISTS messages (
  id int AUTO_INCREMENT PRIMARY KEY, sender varchar(40) NOT NULL, recipient varchar(40) NOT NULL,
  subject varchar(180) NOT NULL, message text NOT NULL, created timestamp DEFAULT CURRENT_TIMESTAMP,

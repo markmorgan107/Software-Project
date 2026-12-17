@@ -51,18 +51,29 @@ if($page==='index.php'){
     queryDB('DELETE FROM signals WHERE sent<NOW()-INTERVAL 2 MINUTE');
     if($me)redirect($role.'-dashboard.php');
     if($post){
-        $selectedRole=is_string($_POST['role']??null)?$_POST['role']:'';
-        $account=one('SELECT * FROM users WHERE id=?',is_string($_POST['username']??null)?trim($_POST['username']):'');
-        if($account && is_string($_POST['password']??null) && password_verify($_POST['password'],$account['hash'])){
-            if($account['role']!==$selectedRole){
-                $error='You are not allowed to log in as '.ucfirst($selectedRole).'.';
-            }else{
-                session_regenerate_id(true);
-                $_SESSION=['key'=>hash('sha256',$account['hash']),'uid'=>$account['id'],'version'=>$account['version'],'csrf'=>bin2hex(random_bytes(32))];
-                redirect($account['role'].'-dashboard.php');
-            }
+        $db->exec('CREATE TABLE IF NOT EXISTS login_attempts (id int AUTO_INCREMENT PRIMARY KEY, ip varchar(45) NOT NULL, attempted_at timestamp DEFAULT CURRENT_TIMESTAMP, INDEX idx_ip_time (ip, attempted_at)) ENGINE=InnoDB');
+        $ip=$_SERVER['REMOTE_ADDR']??'unknown';
+        queryDB('DELETE FROM login_attempts WHERE attempted_at<NOW()-INTERVAL 5 MINUTE');
+        $fails=(int)(one('SELECT COUNT(*) c FROM login_attempts WHERE ip=?',$ip)['c']??0);
+        if($fails>=5){
+            $error='Too many failed login attempts. Please wait 5 minutes and try again.';
         }else{
-            $error='Invalid ID, role or password.';
+            $selectedRole=is_string($_POST['role']??null)?$_POST['role']:'';
+            $account=one('SELECT * FROM users WHERE id=?',is_string($_POST['username']??null)?trim($_POST['username']):'');
+            if($account && is_string($_POST['password']??null) && password_verify($_POST['password'],$account['hash'])){
+                if($account['role']!==$selectedRole){
+                    queryDB('INSERT INTO login_attempts(ip) VALUES(?)',$ip);
+                    $error='You are not allowed to log in as '.ucfirst($selectedRole).'.';
+                }else{
+                    queryDB('DELETE FROM login_attempts WHERE ip=?',$ip);
+                    session_regenerate_id(true);
+                    $_SESSION=['key'=>hash('sha256',$account['hash']),'uid'=>$account['id'],'version'=>$account['version'],'csrf'=>bin2hex(random_bytes(32))];
+                    redirect($account['role'].'-dashboard.php');
+                }
+            }else{
+                queryDB('INSERT INTO login_attempts(ip) VALUES(?)',$ip);
+                $error='Invalid ID, role or password.';
+            }
         }
     }
     return;
