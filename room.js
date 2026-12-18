@@ -117,7 +117,6 @@ document.getElementById('share').onclick=async()=>{
 };
 window.addEventListener('pagehide',()=>{if(active){send({type:'leave'});closeMedia();}});
 
-// Local relay for browsers without a direct ICE route. Keep each chunk short.
 const mediaUrl = id => 'media.php?id='+room.dataset.id+'&token='+encodeURIComponent(id);
 const format='video/webm; codecs="vp8,opus"';
 let relayVideo;

@@ -8,7 +8,6 @@ if ($role !== 'student') {
     exit;
 }
 
-// ADVANCED PHP LOGIC: Calculate credits
 $completedCredits = 0;
 $plannedCredits = 0;
 $remainingCredits = 0;

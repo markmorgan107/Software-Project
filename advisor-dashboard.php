@@ -21,7 +21,6 @@ $today=array_filter($appointments,fn($a)=>$a['status']==='Confirmed' && str_star
 <section class="card">
   <div class="section-row"><h2>Student Roster</h2><a href="advisor-students.php">View Full Directory →</a></div>
   
-  <!-- PHP SEARCH FORM -->
   <form method="get" action="advisor-dashboard.php" style="display:flex; gap:10px; margin-bottom: 20px;">
     <input type="text" name="search" placeholder="Search by name or ID..." value="<?= e($searchQuery) ?>">
     <button type="submit" style="margin-top:0; white-space:nowrap;">Search</button>

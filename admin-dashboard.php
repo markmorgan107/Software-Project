@@ -34,7 +34,6 @@ function fieldsFor($kind,$row){
 </div>
 
 <div class="grid two">
-  <!-- STUDENT MANAGEMENT -->
   <section class="card">
     <h2>Add New Student</h2>
     <form method="POST" action="admin-dashboard.php"><?php csrf(); ?>
@@ -77,7 +76,6 @@ function fieldsFor($kind,$row){
 </div>
 
 <div class="grid two">
-  <!-- ADVISOR MANAGEMENT -->
   <section class="card">
     <h2>Register Advisor</h2>
     <form method="POST" action="admin-dashboard.php"><?php csrf(); ?>
@@ -119,7 +117,6 @@ function fieldsFor($kind,$row){
 </div>
 
 <div class="grid two">
-  <!-- COURSE MANAGEMENT -->
   <section class="card">
     <h2>Create Course</h2>
     <form method="POST" action="admin-dashboard.php"><?php csrf(); ?>
