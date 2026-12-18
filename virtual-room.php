@@ -13,8 +13,8 @@ $partner=$role==='student'?$room['advisor']:$room['student_name'];
             <h2><?= e($partner) ?></h2>
             <p><span id="connection">Direct video or temporary server relay · Join with camera and microphone</span></p>
             <button id="connect">Join meeting</button>
-            <video id="remote" autoplay playsinline style="max-width:100%;max-height:290px"></video>
-            <video id="local" autoplay playsinline muted width="110"></video>
+            <video id="remote" autoplay playsinline style="width:100%;height:380px;object-fit:cover;border-radius:12px;display:block;"></video>
+            <video id="local" autoplay playsinline muted style="position:absolute;right:16px;bottom:84px;width:160px;height:110px;object-fit:cover;border-radius:10px;border:2px solid rgba(255,255,255,0.4);background:#0f172a;"></video>
         </div>
         <div class="video-controls">
             <button class="btn-icon" id="audio" title="audio">🎤</button>
