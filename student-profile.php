@@ -42,4 +42,17 @@ include 'header.php';
     </table>
   </div>
 </section>
+<section class="card">
+  <h2>Change Password</h2>
+  <form method="post" action="student-profile.php"><?php csrf(); ?>
+    <input type="hidden" name="action" value="change_password">
+    <div class="form-grid">
+      <div><label for="cur-pw">Current password</label><input id="cur-pw" type="password" name="current_password" required></div>
+      <div><label for="new-pw">New password (10–72 bytes)</label><input id="new-pw" type="password" name="new_password" required minlength="10" maxlength="72"></div>
+    </div>
+    <label for="conf-pw">Confirm new password</label>
+    <input id="conf-pw" type="password" name="confirm_password" required minlength="10" maxlength="72">
+    <button type="submit">Update Password</button>
+  </form>
+</section>
 <?php include 'footer.php'; ?>

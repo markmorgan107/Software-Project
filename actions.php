@@ -1,5 +1,18 @@
 <?php
 if(!defined('CAMPUS'))exit;
+if(($_POST['action']??'')==='change_password' && in_array($role,['student','advisor'],true)){
+    $cur=$_POST['current_password']??'';
+    $new=$_POST['new_password']??'';
+    $confirm=$_POST['confirm_password']??'';
+    check(is_string($cur) && password_verify($cur,$me['hash']),'Current password is incorrect.');
+    check(is_string($new) && strlen($new)>=10 && strlen($new)<=72,'Use a password of 10–72 bytes.');
+    check($new===$confirm,'New passwords do not match.');
+    $hash=password_hash($new,PASSWORD_DEFAULT);
+    queryDB('UPDATE users SET hash=?,version=version+1 WHERE id=?',$hash,$uid);
+    $_SESSION['key']=hash('sha256',$hash);
+    $_SESSION['version']=(int)$me['version']+1;
+    return;
+}
 switch($page){
 case 'admin-dashboard.php':
     $action=field('action');

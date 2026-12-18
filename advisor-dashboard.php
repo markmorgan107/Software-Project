@@ -58,6 +58,20 @@ document.querySelector('[name=search]').addEventListener('input',function(){
 <section class="card"><h2>Student inbox</h2>
 <?php foreach(rows("SELECT DISTINCT u.id,u.name FROM users u WHERE u.advisor_id=? AND EXISTS(SELECT 1 FROM messages m WHERE m.sender=u.id AND recipient=?)",$uid,$uid) as $r): ?>
 <p><a href="messages.php?id=<?= e($r['id']) ?>"><?= e($r['name']) ?> · Messages</a></p><?php endforeach; ?>
+</section>
+<section class="card">
+  <h2>Change Password</h2>
+  <form method="post" action="advisor-dashboard.php"><?php csrf(); ?>
+    <input type="hidden" name="action" value="change_password">
+    <div class="form-grid">
+      <div><label for="cur-pw">Current password</label><input id="cur-pw" type="password" name="current_password" required></div>
+      <div><label for="new-pw">New password (10–72 bytes)</label><input id="new-pw" type="password" name="new_password" required minlength="10" maxlength="72"></div>
+    </div>
+    <label for="conf-pw">Confirm new password</label>
+    <input id="conf-pw" type="password" name="confirm_password" required minlength="10" maxlength="72">
+    <button type="submit">Update Password</button>
+  </form>
+</section>
 <?php foreach(rows("SELECT t.*,u.name FROM tickets t JOIN users u ON t.student=u.id WHERE t.advisor_id=? AND answer IS NULL ORDER BY t.id DESC",$uid) as $r): ?>
 <p><a href="requests.php?id=<?= e($r['student']) ?>"><?= e($r['name'].' · '.$r['subject']) ?></a></p><?php endforeach; ?>
 </section>
